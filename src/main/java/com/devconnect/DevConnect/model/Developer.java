@@ -1,9 +1,12 @@
 package com.devconnect.DevConnect.model;
 
+import jakarta.persistence.Entity;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
 public class Developer {
     private Long id;
     private String name;
