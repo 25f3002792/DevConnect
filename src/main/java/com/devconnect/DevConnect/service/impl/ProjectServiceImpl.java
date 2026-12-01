@@ -1,14 +1,23 @@
 package com.devconnect.DevConnect.service.impl;
 
+import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.model.Project;
 import com.devconnect.DevConnect.service.ProjectService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class ProjectServiceImpl implements ProjectService {
+
+    // In Memory Storage
+    // ConcurrentHashMap - Thread safe hashmap - safe for concurrent requests.
+    private final Map<Long, Developer> projectStore = new ConcurrentHashMap<>();
+    private final AtomicLong idCounter = new AtomicLong(1);
+
 
     @Override
     public List<Project> getAllProjects() {
