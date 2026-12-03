@@ -1,6 +1,7 @@
 package com.devconnect.DevConnect.service.impl;
 
 import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.stereotype.Service;
 
@@ -13,10 +14,11 @@ import java.util.concurrent.atomic.AtomicLong;
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
 
-    // In Memory Storage
-    // ConcurrentHashMap - Thread safe hashmap - safe for concurrent requests.
-    private final Map<Long, Developer> developerStore = new ConcurrentHashMap<>();
-    private final AtomicLong idCounter = new AtomicLong(1);
+    private final DeveloperRepository developerRepository;
+
+    public DeveloperServiceImpl(DeveloperRepository developerRepository) {
+        this.developerRepository = developerRepository;
+    }
 
     @Override
     public List<Developer> getAllDevelopers() {

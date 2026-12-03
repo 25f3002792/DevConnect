@@ -190,4 +190,12 @@ public class Developer {
     public String getPhoneNumber() {
         return phoneNumber;
     }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
 }
