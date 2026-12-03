@@ -4,6 +4,7 @@ import com.devconnect.DevConnect.model.Developer;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public interface DeveloperService {
 
@@ -15,7 +16,7 @@ public interface DeveloperService {
     /*
     Retrieves a developer profile by ID
      */
-    Developer getDeveloperById(Long id);
+    Optional<Developer> getDeveloperById(Long id);
 
     /*
     Search developers by skill(Case-Sensitive)

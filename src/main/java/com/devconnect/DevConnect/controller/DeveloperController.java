@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -32,11 +33,14 @@ public class DeveloperController {
     // Path Variable
     @GetMapping("/{id}")
     public ResponseEntity<Developer> getDeveloperByID(@PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(developerService.getDeveloperById(id));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(developerService.getDeveloperById(id));
+        Optional<Developer> developer = developerService.getDeveloperById(id);
+
+        if(developer.isEmpty()) {
+            return ResponseEntity.notFound().build();
         }
+
+        return ResponseEntity.ok(developer.get());
+
     }
 
     @GetMapping("/search")
@@ -53,10 +57,14 @@ public class DeveloperController {
 
     public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
 
-        return ResponseEntity.status(HttpStatus.CREATED).
-                body(developerService.createDeveloper(developer));
+        Developer newDeveloper = developerService.createDeveloper(developer);
+        if(newDeveloper == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
 
-//
+
+        return ResponseEntity.status(HttpStatus.CREATED).
+                body(newDeveloper);
     }
 
     @PutMapping("/{id}")
