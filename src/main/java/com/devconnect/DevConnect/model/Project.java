@@ -27,9 +27,25 @@ public class Project {
             joinColumns = @JoinColumn(name = "projectId"))
     private List<String> skills = new ArrayList<>();
 
-    @Column(name = "project_owner_id",
-            nullable = false)
-    private Long projectOwnerId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private Developer projectOwner;
+
+    @OneToMany(
+            mappedBy = "project",
+            fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL
+    )
+    private List<ProjectMember> members = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "project_tech_stack",
+            joinColumns = @JoinColumn(name = "project_id"),
+            inverseJoinColumns = @JoinColumn(name = "skill_id")
+    )
+    private List<Skill> techStack = new ArrayList<>();
+
 
     @Column(name = "created_at")
     private LocalDateTime projectCreatedAt;
@@ -81,14 +97,6 @@ public class Project {
         this.skills = skills;
     }
 
-    public Long getProjectOwnerId() {
-        return projectOwnerId;
-    }
-
-    public void setProjectOwnerId(Long projectOwnerId) {
-        this.projectOwnerId = projectOwnerId;
-    }
-
     public LocalDateTime getProjectCreatedAt() {
         return projectCreatedAt;
     }
@@ -111,5 +119,29 @@ public class Project {
 
     public void setMemberIds(List<Long> memberIds) {
         this.memberIds = memberIds;
+    }
+
+    public Developer getProjectOwner() {
+        return projectOwner;
+    }
+
+    public void setProjectOwner(Developer projectOwner) {
+        this.projectOwner = projectOwner;
+    }
+
+    public List<ProjectMember> getMembers() {
+        return members;
+    }
+
+    public void setMembers(List<ProjectMember> members) {
+        this.members = members;
+    }
+
+    public List<Skill> getTechStack() {
+        return techStack;
+    }
+
+    public void setTechStack(List<Skill> techStack) {
+        this.techStack = techStack;
     }
 }

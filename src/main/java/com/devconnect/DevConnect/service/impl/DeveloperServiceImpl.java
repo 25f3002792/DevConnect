@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.service.impl;
 
+import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
@@ -38,7 +39,7 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public Developer createDeveloper(Developer developer) {
+    public Developer createDeveloper(CreateDeveloperRequest createDeveloperRequest) {
 
         if(developerRepository.findByEmail(developer.getEmail()).isPresent() ||
         developerRepository.findByPhoneNumber(developer.getPhoneNumber()).isPresent()) {

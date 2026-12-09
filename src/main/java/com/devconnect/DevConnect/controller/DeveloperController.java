@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.controller;
 
+import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.http.HttpStatus;
@@ -55,7 +56,8 @@ public class DeveloperController {
 
     @PostMapping
 
-    public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
+    public ResponseEntity<Developer> createDeveloper(
+            @RequestBody CreateDeveloperRequest createDeveloperRequest) {
 
         Developer newDeveloper = developerService.createDeveloper(developer);
         if(newDeveloper == null) {

@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -47,10 +48,14 @@ public class Developer {
     @Column(name = "city")
     private String city;
 
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "developer_skills",
-                    joinColumns = @JoinColumn(name = "id"))
-    private List<String> skills = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "developer_skills",  // Join Table Name
+            joinColumns = @JoinColumn(name = "developer_id"),   // FK pointing to this(Developer) entity
+            inverseJoinColumns = @JoinColumn(name = "skill_id") // FK pointing to the inverse entity (Skill)
+    )
+    private List<Skill> skills = new ArrayList<>();
 
     @Column(name ="linkedin_url")
     private String linkedInURL;
@@ -66,6 +71,21 @@ public class Developer {
 
     @Column(name="updated_at")
     private LocalDateTime updatedAt;
+
+    @OneToMany(
+            mappedBy = "projectOwner",
+            fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL
+    )
+    @JsonIgnore
+    private List<Project> ownedProjects = new ArrayList<>();
+
+    @OneToMany(
+            mappedBy = "developer",
+            cascade = CascadeType.ALL,
+            fetch = FetchType.LAZY
+    )
+    private List<ProjectMember> joinedProjects = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {
@@ -121,25 +141,25 @@ public class Developer {
         this.bio = bio;
     }
 
-    public List<String> getSkills() {
+    public List<Skill> getSkills() {
         return skills;
     }
 
     // Is this method safe?
-    public void setSkills(List<String> skills) {
+    public void setSkills(List<Skill> skills) {
         if (skills == null) {
             this.skills = skills;
         }
     }
 
-    public void addSkill(String skill) {
+    public void addSkill(Skill skill) {
         if (skills == null) {
             skills = new ArrayList<>();
         }
         this.skills.add(skill);
     }
 
-    public void addSkills(List<String> skills) {
+    public void addSkills(List<Skill> skills) {
         if (skills == null) {
             this.skills = skills;
         } else {
@@ -197,5 +217,21 @@ public class Developer {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public List<Project> getOwnedProjects() {
+        return ownedProjects;
+    }
+
+    public void setOwnedProjects(List<Project> ownedProjects) {
+        this.ownedProjects = ownedProjects;
+    }
+
+    public List<ProjectMember> getJoinedProjects() {
+        return joinedProjects;
+    }
+
+    public void setJoinedProjects(List<ProjectMember> joinedProjects) {
+        this.joinedProjects = joinedProjects;
     }
 }

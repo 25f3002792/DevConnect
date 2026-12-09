@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.service;
 
+import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.model.Developer;
 
 import java.util.List;
@@ -26,7 +27,7 @@ public interface DeveloperService {
     /*
     Create a new Developer Profile
      */
-    Developer createDeveloper(Developer developer);
+    Developer createDeveloper(CreateDeveloperRequest createDeveloperRequest);
 
     /*
     Update the complete Developer Profile
