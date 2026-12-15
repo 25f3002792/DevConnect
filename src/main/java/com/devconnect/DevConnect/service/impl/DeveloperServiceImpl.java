@@ -1,80 +1,107 @@
 package com.devconnect.DevConnect.service.impl;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
+import com.devconnect.DevConnect.dto.developer.DeveloperListResponse;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
+import com.devconnect.DevConnect.dto.developer.ReplaceDeveloperRequest;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequest;
+import com.devconnect.DevConnect.exception.ConflictException;
+import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.model.Skill;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
+import com.devconnect.DevConnect.service.mapper.DeveloperMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import javax.swing.text.html.Option;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
 
     private final DeveloperRepository developerRepository;
+    private final SkillResolver skillResolver;
+    private final DeveloperMapper developerMapper;
 
-    public DeveloperServiceImpl(DeveloperRepository developerRepository) {
+    public DeveloperServiceImpl(
+            DeveloperRepository developerRepository,
+            SkillResolver skillResolver,
+            DeveloperMapper developerMapper
+    ) {
         this.developerRepository = developerRepository;
+        this.skillResolver = skillResolver;
+        this.developerMapper = developerMapper;
     }
 
     @Override
-    public List<Developer> getAllDevelopers() {
-        return developerRepository.findAll();
+    @Transactional(readOnly = true)
+    public DeveloperListResponse getAllDevelopers() {
+        return developerMapper.toListResponse(developerRepository.findAll());
     }
 
     @Override
-    public Optional<Developer> getDeveloperById(Long id) {
-        return developerRepository.findById(id);
+    @Transactional(readOnly = true)
+    public DeveloperResponse getDeveloperById(Long id) {
+        return developerMapper.toResponse(findDeveloperOrThrow(id));
     }
 
     @Override
-    public List<Developer> getDeveloperBySkill(String skill) {
-        return developerRepository.getDeveloperBySkill(skill);
+    @Transactional(readOnly = true)
+    public DeveloperListResponse getDevelopersBySkill(String skill) {
+        return developerMapper.toListResponse(developerRepository.getDeveloperBySkill(skill));
     }
 
     @Override
-    public Developer createDeveloper(CreateDeveloperRequest createDeveloperRequest) {
+    @Transactional
+    public DeveloperResponse createDeveloper(CreateDeveloperRequest request) {
+        validateUniqueEmailAndPhone(request.getEmail(), request.getPhoneNumber(), null);
+        List<Skill> skills = skillResolver.resolveSkills(request.getSkills());
+        Developer developer = developerMapper.toNewEntity(request, skills);
+        return developerMapper.toResponse(developerRepository.save(developer));
+    }
 
-        if(developerRepository.findByEmail(developer.getEmail()).isPresent() ||
-        developerRepository.findByPhoneNumber(developer.getPhoneNumber()).isPresent()) {
-            return null;
+    @Override
+    @Transactional
+    public DeveloperResponse replaceDeveloper(Long id, ReplaceDeveloperRequest request) {
+        Developer existing = findDeveloperOrThrow(id);
+        validateUniqueEmailAndPhone(request.getEmail(), request.getPhoneNumber(), id);
+        List<Skill> skills = skillResolver.resolveSkills(request.getSkills());
+        developerMapper.applyReplacement(existing, request, skills);
+        return developerMapper.toResponse(developerRepository.save(existing));
+    }
+
+    @Override
+    @Transactional
+    public DeveloperResponse updateDeveloper(Long id, UpdateDeveloperRequest request) {
+        Developer existing = findDeveloperOrThrow(id);
+        validateUniqueEmailAndPhone(request.getEmail(), request.getPhoneNumber(), id);
+        List<Skill> resolvedSkills = request.getSkills() != null
+                ? skillResolver.resolveSkills(request.getSkills())
+                : null;
+        developerMapper.applyPartialUpdate(existing, request, resolvedSkills);
+        return developerMapper.toResponse(developerRepository.save(existing));
+    }
+
+    private Developer findDeveloperOrThrow(Long id) {
+        return developerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Developer not found with id: " + id));
+    }
+
+    private void validateUniqueEmailAndPhone(String email, String phoneNumber, Long currentId) {
+        if (email != null) {
+            developerRepository.findByEmail(email)
+                    .filter(found -> !found.getId().equals(currentId))
+                    .ifPresent(found -> {
+                        throw new ConflictException("Developer with email already exists: " + email);
+                    });
         }
-
-        return developerRepository.save(developer);
-    }
-
-    @Override
-    public Developer replaceDeveloper(Long id, Developer developer) {
-        if(!developerStore.containsKey(id)) {
-            return null;
+        if (phoneNumber != null) {
+            developerRepository.findByPhoneNumber(phoneNumber)
+                    .filter(found -> !found.getId().equals(currentId))
+                    .ifPresent(found -> {
+                        throw new ConflictException("Developer with phone number already exists: " + phoneNumber);
+                    });
         }
-        developerStore.remove(id);
-        developerStore.put(id, developer);
-
-        return developer;
     }
-
-    @Override
-    public Developer updateDeveloper(Long id, Map<String, Object> updates) {
-        if(!developerStore.containsKey(id)) {
-            return new Developer();
-        }
-
-
-    }
-
-    public Developer updateDeveloperName(Long id, String name) {
-
-    }
-
-    public Developer updateDeveloperEmail(Long id, String email) {
-
-    }
-
 }
